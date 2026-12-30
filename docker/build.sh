@@ -48,6 +48,7 @@ fi
 chmod +x "${REPO_DIR}/docker/inner-build.sh"
 
 exec docker run --rm \
+  --name "istoreos-build-${TARGET}" \
   --cpus="${CPUS}" \
   --memory="${MEM_LIMIT}" \
   --memory-swap="${MEM_LIMIT}" \

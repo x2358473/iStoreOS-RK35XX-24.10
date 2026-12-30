@@ -57,6 +57,7 @@ if [ ! -d "${OPENWRT_DIR}/.git" ]; then
   "${GITHUB_WORKSPACE}/${DIY_P1}"
   ./scripts/feeds update -a
   ./scripts/feeds install -a
+  touch .feeds_ready
 else
   echo "[1/6] Reusing existing OpenWrt source tree..."
   cd "$OPENWRT_DIR"
@@ -65,14 +66,18 @@ else
     rm -rf dl
     ln -s "$SHARED_DL" dl
   fi
-  if [ "$UPDATE" = "1" ]; then
-    echo "Updating OpenWrt source & feeds..."
-    git pull --ff-only
+  if [ "$UPDATE" = "1" ] || [ ! -f .feeds_ready ]; then
+    if [ "$UPDATE" = "1" ]; then
+      echo "Updating OpenWrt source..."
+      git pull --ff-only
+    fi
+    echo "Setting up feeds..."
     cp -f "${GITHUB_WORKSPACE}/${ARCH}/feeds.conf" feeds.conf
     chmod +x "${GITHUB_WORKSPACE}/${DIY_P1}"
     "${GITHUB_WORKSPACE}/${DIY_P1}"
     ./scripts/feeds update -a
     ./scripts/feeds install -a
+    touch .feeds_ready
   fi
 fi
 
