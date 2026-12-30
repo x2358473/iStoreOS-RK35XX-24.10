@@ -6,6 +6,10 @@ on:
   schedule:
     - cron: 55 15 * * *
 
+permissions:
+  contents: write
+  actions: write
+
 jobs:
   sync:
     runs-on: ubuntu-latest
@@ -41,7 +45,7 @@ jobs:
     - name: 同步配置
       uses: peaceiris/actions-gh-pages@v3
       with:
-        personal_token: ${{ secrets.ACCESS_TOKEN }}
+        github_token: ${{ secrets.GITHUB_TOKEN }}
         publish_branch: main
         publish_dir: ./
         user_name: 'GitHub Action'
@@ -55,4 +59,4 @@ jobs:
       with:
         retain_days: 20
         keep_minimum_runs: 15
-        token: ${{ secrets.ACCESS_TOKEN }}
+        token: ${{ secrets.ACCESS_TOKEN || secrets.GITHUB_TOKEN }}
