@@ -130,7 +130,8 @@ jobs:
           CONFIG_PACKAGE_luci-app-ttyd \
           CONFIG_PACKAGE_luci-app-eqosplus \
           CONFIG_PACKAGE_luci-app-store \
-          CONFIG_PACKAGE_nginx; do
+          CONFIG_PACKAGE_nginx-ssl \
+          CONFIG_PACKAGE_luci-nginx; do
           grep -q "^${pkg}=y$" .config || { echo "MISSING: ${pkg}=y"; exit 1; }
         done
         for excluded in \
