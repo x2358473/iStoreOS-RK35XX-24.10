@@ -47,12 +47,21 @@ fi
 
 chmod +x "${REPO_DIR}/docker/inner-build.sh"
 
+PROXY_ARGS=()
+for var in HTTP_PROXY HTTPS_PROXY ALL_PROXY NO_PROXY http_proxy https_proxy all_proxy no_proxy; do
+  if [ -n "${!var:-}" ]; then
+    PROXY_ARGS+=(-e "${var}=${!var}")
+  fi
+done
+
 exec docker run --rm \
   --name "istoreos-build-${TARGET}" \
+  --add-host=host.docker.internal:host-gateway \
   --cpus="${CPUS}" \
   --memory="${MEM_LIMIT}" \
   --memory-swap="${MEM_LIMIT}" \
   -v "${BUILD_ROOT}:/workspace" \
+  "${PROXY_ARGS[@]}" \
   -e TARGET="${TARGET}" \
   -e REPO_BRANCH="${REPO_BRANCH}" \
   -e JOBS="${JOBS}" \

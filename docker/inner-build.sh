@@ -46,9 +46,14 @@ echo " Clean    : ${CLEAN}"
 echo " Workdir  : ${OPENWRT_DIR}"
 echo "========================================"
 
+git config --global http.version HTTP/1.1
+git config --global http.lowSpeedLimit 1000
+git config --global http.lowSpeedTime 30
+
 if [ ! -d "${OPENWRT_DIR}/.git" ]; then
-  echo "[1/6] Cloning iStoreOS (${REPO_BRANCH})..."
-  git clone "$REPO_URL" -b "$REPO_BRANCH" "$OPENWRT_DIR"
+  echo "[1/6] Cloning iStoreOS (${REPO_BRANCH}, shallow)..."
+  rm -rf "$OPENWRT_DIR"
+  git clone --depth=1 --single-branch "$REPO_URL" -b "$REPO_BRANCH" "$OPENWRT_DIR"
   cd "$OPENWRT_DIR"
   rm -rf dl
   ln -s "$SHARED_DL" dl
@@ -69,7 +74,8 @@ else
   if [ "$UPDATE" = "1" ] || [ ! -f .feeds_ready ]; then
     if [ "$UPDATE" = "1" ]; then
       echo "Updating OpenWrt source..."
-      git pull --ff-only
+      git fetch --depth=1 origin "$REPO_BRANCH"
+      git reset --hard "origin/${REPO_BRANCH}"
     fi
     echo "Setting up feeds..."
     cp -f "${GITHUB_WORKSPACE}/${ARCH}/feeds.conf" feeds.conf

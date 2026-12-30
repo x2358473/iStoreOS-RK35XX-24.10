@@ -56,7 +56,7 @@ ssh <host> 'echo "=== HOST ==="; uname -m; nproc; free -h; df -h / /opt; docker 
      - `CPUS=<n> MEM_LIMIT=<size> JOBS=<n>`: tune container resource limits.
    - For long builds, launch detached with `nohup` into `/opt/istoreos-build/logs/` so SSH disconnects do not abort compilation, then monitor via log tail / `docker wait istoreos-build-<target>`:
      ```bash
-     ssh <host> 'mkdir -p /opt/istoreos-build/logs && LOG="/opt/istoreos-build/logs/<target>-$(date +%Y%m%d-%H%M%S).log" && ln -sf "$LOG" /opt/istoreos-build/logs/latest-<target>.log && nohup env CPUS=5 MEM_LIMIT=6g JOBS=4 /opt/istoreos-build/build.sh <target> </dev/null >"$LOG" 2>&1 & echo "PID=$! LOG=$LOG"'
+     ssh <host> 'set -e; mkdir -p /opt/istoreos-build/logs; LOG="/opt/istoreos-build/logs/<target>-$(date +%Y%m%d-%H%M%S).log"; ln -sf "$LOG" /opt/istoreos-build/logs/latest-<target>.log; nohup env CPUS=5 MEM_LIMIT=6g JOBS=4 /opt/istoreos-build/build.sh <target> </dev/null >"$LOG" 2>&1 & echo "PID=$! LOG=$LOG"'
      ```
 4. Artifacts are saved to `<host>:/opt/istoreos-build/out/<target>-<YYYYMMDD-HHMM>/`. Copy back via `scp` when requested.
 
