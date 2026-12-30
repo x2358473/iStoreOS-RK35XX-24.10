@@ -58,8 +58,7 @@ if [ ! -d "${OPENWRT_DIR}/.git" ]; then
   rm -rf dl
   ln -s "$SHARED_DL" dl
   cp -f "${GITHUB_WORKSPACE}/${ARCH}/feeds.conf" feeds.conf
-  chmod +x "${GITHUB_WORKSPACE}/${DIY_P1}"
-  "${GITHUB_WORKSPACE}/${DIY_P1}"
+  bash "${GITHUB_WORKSPACE}/${DIY_P1}"
   ./scripts/feeds update -a
   ./scripts/feeds install -a
   touch .feeds_ready
@@ -79,8 +78,7 @@ else
     fi
     echo "Setting up feeds..."
     cp -f "${GITHUB_WORKSPACE}/${ARCH}/feeds.conf" feeds.conf
-    chmod +x "${GITHUB_WORKSPACE}/${DIY_P1}"
-    "${GITHUB_WORKSPACE}/${DIY_P1}"
+    bash "${GITHUB_WORKSPACE}/${DIY_P1}"
     ./scripts/feeds update -a
     ./scripts/feeds install -a
     touch .feeds_ready
@@ -98,11 +96,7 @@ rm -rf \
   package/firmware/panther-x2-firmware
 
 cp -f "${GITHUB_WORKSPACE}/${ARCH}/.config" .config
-chmod +x "${GITHUB_WORKSPACE}/${DIY_P2}"
-if [ -f "${GITHUB_WORKSPACE}/diy-panther-x2.sh" ]; then
-  chmod +x "${GITHUB_WORKSPACE}/diy-panther-x2.sh"
-fi
-"${GITHUB_WORKSPACE}/${DIY_P2}"
+bash "${GITHUB_WORKSPACE}/${DIY_P2}"
 
 echo "[3/6] Running make defconfig..."
 make defconfig
