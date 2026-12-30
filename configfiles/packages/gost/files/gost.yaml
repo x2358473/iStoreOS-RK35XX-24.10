@@ -1,0 +1,22 @@
+# GOST v3 配置文件
+# 修改后执行以下命令启用并启动服务：
+#   uci set gost.main.enabled=1
+#   uci commit gost
+#   /etc/init.d/gost restart
+#
+# 示例（SOCKS5/HTTP 代理转发）：
+# services:
+#   - name: service-0
+#     addr: :1080
+#     handler:
+#       type: socks5
+#     listener:
+#       type: tcp
+#     forwarder:
+#       nodes:
+#         - name: target-0
+#           addr: 127.0.0.1:7890
+#           connector:
+#             type: socks5
+
+services: []
