@@ -7,7 +7,7 @@ sed -i "s/:443/:4443/g" package/network/services/uhttpd/files/uhttpd.config
 cp -a "$GITHUB_WORKSPACE/configfiles/etc/"* package/base-files/files/etc/
 
 
-# 适配 hanwckf (2022-11-06) 不死 U-Boot：将 qihoo_360t7 从 ubootmod FIT (.itb) 改为标准三卷 UBI (sysupgrade.bin)
+# 适配 hanwckf (2022-11-06) 不死 U-Boot：开启 mediatek,nmbm，将 qihoo_360t7 从 ubootmod FIT (.itb) 改为标准三卷 UBI (sysupgrade.bin)
 python3 - << 'PYEOF'
 import re
 from pathlib import Path
@@ -31,10 +31,31 @@ dts_new, n2 = re.subn(
     count=1,
 )
 assert n2 == 1, f"Expected 1 ubi partition replacement in {dts_path}, got {n2}"
+
+dts_new, n_nmbm = re.subn(
+    r'(\t\tspi-rx-bus-width = <4>;\n)',
+    r'\1\n\t\tmediatek,nmbm;\n\t\tmediatek,bmt-max-ratio = <1>;\n\t\tmediatek,bmt-max-reserved-blocks = <64>;\n',
+    dts_new,
+    count=1,
+)
+assert n_nmbm == 1, f"Expected 1 spi_nand nmbm insertion in {dts_path}, got {n_nmbm}"
+
+dts_new, n_log = re.subn(
+    r'(\t\t\tpartition@7300000 \{\n\t\t\t\tlabel = "log";\n\t\t\t\treg = <0x7300000 )0x0700000(>;)',
+    r'\g<1>0x0400000\2',
+    dts_new,
+    count=1,
+)
+assert n_log == 1, f"Expected 1 log partition size update in {dts_path}, got {n_log}"
+
 assert "root=/dev/fit0" not in dts_new
 assert "ubi-volume-fit" not in dts_new
 assert 'label = "ubi";' in dts_new
 assert "reg = <0x0580000 0x6c00000>;" in dts_new
+assert "mediatek,nmbm;" in dts_new
+assert "mediatek,bmt-max-ratio = <1>;" in dts_new
+assert "mediatek,bmt-max-reserved-blocks = <64>;" in dts_new
+assert "reg = <0x7300000 0x0400000>;" in dts_new
 dts_path.write_text(dts_new)
 
 # 2. target/linux/mediatek/image/filogic.mk

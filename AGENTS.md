@@ -9,7 +9,7 @@ This repository is a public fork of `xiaomeng9597/Actions-iStoreOS-RK35XX-24.10`
 ### `360t7` (`mediatek/filogic`, Qihoo 360T7 / MT7981B)
 - **Key files**: `filogic/feeds.conf`, `filogic/.config`, `diy-part1-filogic.sh`, `diy-360t7.sh`, `configfiles/packages/{gost,ddns-go-bin}`, `.github/workflows/build-istoreos-360t7.yml`.
 - **Invariants (do not break)**:
-  - Keep hanwckf (2022-11-06) U-Boot compatibility: **3-volume UBI layout** (`kernel` + `rootfs` + `rootfs_data`) producing **`sysupgrade.bin`** (`IMAGE/sysupgrade.bin := sysupgrade-tar | append-metadata`). Never revert to OpenWrt's default `ubootmod` single-volume `fit` / `sysupgrade.itb`.
+  - Keep hanwckf (2022-11-06) U-Boot compatibility: **NMBM enabled on `spi_nand@0`** (`mediatek,nmbm;`, `mediatek,bmt-max-ratio = <1>;`, `mediatek,bmt-max-reserved-blocks = <64>;`, with `log` partition shrunk to `0x0400000` to fit within the 120 MiB NMBM space) and **3-volume UBI layout** (`kernel` + `rootfs` + `rootfs_data`) producing **`sysupgrade.bin`** (`IMAGE/sysupgrade.bin := sysupgrade-tar | append-metadata`). Never revert to OpenWrt's default `ubootmod` single-volume `fit` / `sysupgrade.itb` or drop `mediatek,nmbm`.
   - Required packages: `luci-app-openclash` (with prebuilt `mihomo` ARM64 core), `gost` (prebuilt ARM64), `ddns-go` (prebuilt ARM64) + `luci-app-ddns-go`, `ttyd` + `luci-app-ttyd`, `luci-app-eqosplus`, `luci-app-store`, `nginx-ssl` + `luci-nginx`.
   - Excluded packages: keep `linkease` (`luci-app-linkease`) and `ddnsto` (`luci-app-ddnsto`) completely excluded.
   - Flash budget: target 128 MiB SPI-NAND (`ubi` partition ~108 MiB). Avoid adding heavy services (e.g. Docker, Samba4) to `filogic/.config`.

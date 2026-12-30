@@ -205,7 +205,7 @@ jobs:
 
         🔒 密码: password
 
-        📦 固件说明: 适配 hanwckf 不死 U-Boot (sysupgrade.bin 三卷 UBI 布局)，预装 iStore / OpenClash(+mihomo v1.19.36) / GOST v3.3.3 / ddns-go v6.17.8 / ttyd / eqosplus / Nginx，已剔除易有云 (linkease) 与 DDNSTO。" >> release.txt
+        📦 固件说明: 适配 hanwckf 不死 U-Boot (NMBM + sysupgrade.bin 三卷 UBI 布局)，预装 iStore / OpenClash(+mihomo v1.19.36) / GOST v3.3.3 / ddns-go v6.17.8 / ttyd / eqosplus / Nginx，已剔除易有云 (linkease) 与 DDNSTO。" >> release.txt
         echo "status=success" >> ${GITHUB_OUTPUT}
 
     - name: 自动发布固件到 Releases
