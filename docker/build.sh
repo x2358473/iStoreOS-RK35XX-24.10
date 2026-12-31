@@ -12,6 +12,7 @@ if [ "$TARGET" != "360t7" ] && [ "$TARGET" != "panther-x2" ]; then
   echo "  CPUS=5                           Docker --cpus limit"
   echo "  MEM_LIMIT=6g                     Docker --memory limit"
   echo "  REPO_BRANCH=istoreos-24.10       iStoreOS branch"
+  echo "  PROFILE=minimal|full             360t7 build profile (default: minimal)"
   echo "  UPDATE=0                         Set 1 to pull latest iStoreOS source & feeds"
   echo "  CLEAN=0                          Set 1 to run make clean before compiling"
   echo "  NO_PULL=0                        Set 1 to skip git pull on config repo"
@@ -24,6 +25,10 @@ JOBS="${JOBS:-4}"
 CPUS="${CPUS:-5}"
 MEM_LIMIT="${MEM_LIMIT:-6g}"
 REPO_BRANCH="${REPO_BRANCH:-istoreos-24.10}"
+PROFILE="${PROFILE:-}"
+if [ "$TARGET" = "360t7" ] && [ -z "$PROFILE" ]; then
+  PROFILE="minimal"
+fi
 UPDATE="${UPDATE:-0}"
 CLEAN="${CLEAN:-0}"
 NO_PULL="${NO_PULL:-0}"
@@ -63,6 +68,7 @@ exec docker run --rm \
   -v "${BUILD_ROOT}:/workspace" \
   "${PROXY_ARGS[@]}" \
   -e TARGET="${TARGET}" \
+  -e PROFILE="${PROFILE}" \
   -e REPO_BRANCH="${REPO_BRANCH}" \
   -e JOBS="${JOBS}" \
   -e UPDATE="${UPDATE}" \

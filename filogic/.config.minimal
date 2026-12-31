@@ -1,0 +1,42 @@
+CONFIG_TARGET_mediatek=y
+CONFIG_TARGET_mediatek_filogic=y
+CONFIG_TARGET_mediatek_filogic_DEVICE_qihoo_360t7=y
+CONFIG_CCACHE=y
+# CONFIG_ALL_KMODS is not set
+# CONFIG_VERSION_CODE_FILENAMES is not set
+# CONFIG_VERSION_FILENAMES is not set
+
+# Minimal bisect build: stock uhttpd (port 80) + stock dnsmasq + LuCI + iStoreOS core
+CONFIG_PACKAGE_istoreos-files=y
+CONFIG_PACKAGE_luci=y
+CONFIG_PACKAGE_luci-theme-argon=y
+CONFIG_PACKAGE_luci-app-store=y
+CONFIG_PACKAGE_uhttpd=y
+CONFIG_PACKAGE_uhttpd-mod-ubus=y
+
+# Explicitly excluded packages (keep image minimal and avoid Nginx/OpenClash/cloud services)
+# CONFIG_PACKAGE_nginx-ssl is not set
+# CONFIG_PACKAGE_luci-nginx is not set
+# CONFIG_PACKAGE_dnsmasq-full is not set
+# CONFIG_PACKAGE_luci-app-openclash is not set
+# CONFIG_PACKAGE_gost is not set
+# CONFIG_PACKAGE_ddns-go is not set
+# CONFIG_PACKAGE_luci-app-ddns-go is not set
+# CONFIG_PACKAGE_ttyd is not set
+# CONFIG_PACKAGE_luci-app-ttyd is not set
+# CONFIG_PACKAGE_luci-app-eqosplus is not set
+# CONFIG_PACKAGE_linkease is not set
+# CONFIG_PACKAGE_linkease-common-bin is not set
+# CONFIG_PACKAGE_luci-app-linkease is not set
+# CONFIG_PACKAGE_luci-i18n-linkease-zh-cn is not set
+# CONFIG_PACKAGE_ddnsto is not set
+# CONFIG_PACKAGE_luci-app-ddnsto is not set
+# CONFIG_PACKAGE_luci-i18n-ddnsto-zh-cn is not set
+# CONFIG_PACKAGE_samba4-server is not set
+# CONFIG_PACKAGE_luci-app-samba4 is not set
+# CONFIG_PACKAGE_miniupnpd-nftables is not set
+# CONFIG_PACKAGE_luci-app-upnp is not set
+# CONFIG_PACKAGE_docker is not set
+# CONFIG_PACKAGE_dockerd is not set
+# CONFIG_PACKAGE_luci-app-dockerman is not set
+# CONFIG_PACKAGE_luci-app-homeproxy is not set

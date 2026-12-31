@@ -1,10 +1,25 @@
 #!/bin/bash
 set -e
 
-# 修改 uhttpd 监听端口，由 nginx 接管 80/443
-sed -i "s/:80/:81/g" package/network/services/uhttpd/files/uhttpd.config
-sed -i "s/:443/:4443/g" package/network/services/uhttpd/files/uhttpd.config
-cp -a "$GITHUB_WORKSPACE/configfiles/etc/"* package/base-files/files/etc/
+PROFILE="${PROFILE:-full}"
+echo "diy-360t7.sh: PROFILE=${PROFILE}"
+
+case "$PROFILE" in
+  minimal)
+    # 清理增量构建目录中可能残留的自定义文件，保持原生 uhttpd (80/443) + dnsmasq
+    rm -rf package/base-files/files/etc/openclash package/base-files/files/etc/config/nginx package/base-files/files/etc/nginx
+    ;;
+  full)
+    # 修改 uhttpd 监听端口，由 nginx 接管 80/443
+    sed -i "s/:80/:81/g" package/network/services/uhttpd/files/uhttpd.config
+    sed -i "s/:443/:4443/g" package/network/services/uhttpd/files/uhttpd.config
+    cp -a "$GITHUB_WORKSPACE/configfiles/etc/"* package/base-files/files/etc/
+    ;;
+  *)
+    echo "Unsupported PROFILE: '${PROFILE}' (expected: full | minimal)" >&2
+    exit 1
+    ;;
+esac
 
 
 # 适配 hanwckf (2022-11-06) 不死 U-Boot：开启 mediatek,nmbm，将 qihoo_360t7 从 ubootmod FIT (.itb) 改为标准三卷 UBI (sysupgrade.bin)
@@ -102,42 +117,44 @@ print("All 3 hanwckf 360T7 patches applied and verified.")
 PYEOF
 
 
-# iStoreOS-settings
-git clone --depth=1 -b main https://github.com/xiaomeng9597/istoreos-settings package/default-settings
+if [ "$PROFILE" = "full" ]; then
+  # iStoreOS-settings
+  git clone --depth=1 -b main https://github.com/xiaomeng9597/istoreos-settings package/default-settings
 
 
-# 定时限速插件
-git clone --depth=1 https://github.com/sirpdboy/luci-app-eqosplus package/luci-app-eqosplus
+  # 定时限速插件
+  git clone --depth=1 https://github.com/sirpdboy/luci-app-eqosplus package/luci-app-eqosplus
 
 
-# OpenClash
-git clone --depth=1 -b master https://github.com/vernesong/OpenClash /tmp/OpenClash
-rm -rf package/luci-app-openclash
-cp -a /tmp/OpenClash/luci-app-openclash package/luci-app-openclash
-rm -rf /tmp/OpenClash
+  # OpenClash
+  git clone --depth=1 -b master https://github.com/vernesong/OpenClash /tmp/OpenClash
+  rm -rf package/luci-app-openclash
+  cp -a /tmp/OpenClash/luci-app-openclash package/luci-app-openclash
+  rm -rf /tmp/OpenClash
 
 
-# 内置 OpenClash mihomo (Clash.Meta) ARM64 内核
-mkdir -p package/base-files/files/etc/openclash/core
-wget -qO /tmp/mihomo.gz https://github.com/MetaCubeX/mihomo/releases/download/v1.19.36/mihomo-linux-arm64-v1.19.36.gz
-gzip -dc /tmp/mihomo.gz > package/base-files/files/etc/openclash/core/clash_meta
-chmod 755 package/base-files/files/etc/openclash/core/clash_meta
-rm -f /tmp/mihomo.gz
+  # 内置 OpenClash mihomo (Clash.Meta) ARM64 内核
+  mkdir -p package/base-files/files/etc/openclash/core
+  wget -qO /tmp/mihomo.gz https://github.com/MetaCubeX/mihomo/releases/download/v1.19.36/mihomo-linux-arm64-v1.19.36.gz
+  gzip -dc /tmp/mihomo.gz > package/base-files/files/etc/openclash/core/clash_meta
+  chmod 755 package/base-files/files/etc/openclash/core/clash_meta
+  rm -f /tmp/mihomo.gz
 
 
-# ddns-go（使用预编译 ARM64 二进制 + sirpdboy LuCI 及启动脚本）
-git clone --depth=1 https://github.com/sirpdboy/luci-app-ddns-go /tmp/luci-app-ddns-go
-rm -rf package/luci-app-ddns-go package/ddns-go
-cp -a /tmp/luci-app-ddns-go/luci-app-ddns-go package/luci-app-ddns-go
-mkdir -p package/ddns-go
-cp -a /tmp/luci-app-ddns-go/ddns-go/files package/ddns-go/files
-cp -a "$GITHUB_WORKSPACE/configfiles/packages/ddns-go-bin/Makefile" package/ddns-go/Makefile
-rm -rf /tmp/luci-app-ddns-go
+  # ddns-go（使用预编译 ARM64 二进制 + sirpdboy LuCI 及启动脚本）
+  git clone --depth=1 https://github.com/sirpdboy/luci-app-ddns-go /tmp/luci-app-ddns-go
+  rm -rf package/luci-app-ddns-go package/ddns-go
+  cp -a /tmp/luci-app-ddns-go/luci-app-ddns-go package/luci-app-ddns-go
+  mkdir -p package/ddns-go
+  cp -a /tmp/luci-app-ddns-go/ddns-go/files package/ddns-go/files
+  cp -a "$GITHUB_WORKSPACE/configfiles/packages/ddns-go-bin/Makefile" package/ddns-go/Makefile
+  rm -rf /tmp/luci-app-ddns-go
 
 
-# GOST v3（预编译 ARM64 二进制 + procd 自启服务）
-rm -rf package/gost
-cp -a "$GITHUB_WORKSPACE/configfiles/packages/gost" package/gost
+  # GOST v3（预编译 ARM64 二进制 + procd 自启服务）
+  rm -rf package/gost
+  cp -a "$GITHUB_WORKSPACE/configfiles/packages/gost" package/gost
+fi
 
 
 # 清理 OpenWrt 缓存索引，确保 make defconfig 识别新增包
