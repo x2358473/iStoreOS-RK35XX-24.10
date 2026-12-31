@@ -7,12 +7,13 @@ Instructions for AI coding agents working in this repository.
 This repository is a public fork of `xiaomeng9597/Actions-iStoreOS-RK35XX-24.10` targeting **`istoreos-24.10`** (OpenWrt 24.10 / Linux 6.6).
 
 ### `360t7` (`mediatek/filogic`, Qihoo 360T7 / MT7981B)
-- **Key files**: `filogic/feeds.conf`, `filogic/.config`, `filogic/.config.minimal`, `diy-part1-filogic.sh`, `diy-360t7.sh`, `configfiles/packages/{gost,ddns-go-bin}`, `.github/workflows/build-istoreos-360t7.yml`.
+- **Upstream**: `padavanonly/immortalwrt-mt798x-6.6` (`openwrt-24.10-6.6`, MTK closed-source Wi-Fi + HNAT, Linux 6.6). Default LAN IP: `192.168.100.1`, user: `root`, empty password.
+- **Key files**: `filogic/feeds.conf`, `filogic/.config`, `diy-part1-filogic.sh`, `diy-360t7.sh`, `configfiles/packages/{gost,ddns-go-bin}`, `.github/workflows/build-istoreos-360t7.yml`.
 - **Invariants (do not break)**:
-  - Keep hanwckf (2022-11-06) U-Boot compatibility: **NMBM enabled on `spi_nand@0`** (`mediatek,nmbm;`, `mediatek,bmt-max-ratio = <1>;`, `mediatek,bmt-max-reserved-blocks = <64>;`, with `log` partition shrunk to `0x0400000` to fit within the 120 MiB NMBM space) and **3-volume UBI layout** (`kernel` + `rootfs` + `rootfs_data`) producing **`sysupgrade.bin`** (`IMAGE/sysupgrade.bin := sysupgrade-tar | append-metadata`). Never revert to OpenWrt's default `ubootmod` single-volume `fit` / `sysupgrade.itb` or drop `mediatek,nmbm`.
-  - Required packages: `luci-app-openclash` (with prebuilt `mihomo` ARM64 core), `gost` (prebuilt ARM64), `ddns-go` (prebuilt ARM64) + `luci-app-ddns-go`, `ttyd` + `luci-app-ttyd`, `luci-app-eqosplus`, `luci-app-store`, `nginx-ssl` + `luci-nginx`.
-  - Excluded packages: keep `linkease` (`luci-app-linkease`) and `ddnsto` (`luci-app-ddnsto`) completely excluded.
-  - Flash budget: target 128 MiB SPI-NAND (`ubi` partition ~108 MiB). Avoid adding heavy services (e.g. Docker, Samba4) to `filogic/.config`.
+  - Keep hanwckf (2022-11-06) U-Boot compatibility: upstream `padavanonly` commit `2dd8cf95` already enables `mediatek,nmbm;` and **3-volume UBI layout** (`kernel` + `rootfs` + `rootfs_data`) producing **`sysupgrade.bin`** (`IMAGE/sysupgrade.bin := sysupgrade-tar | append-metadata`). Never revert to OpenWrt's default `ubootmod` single-volume `fit` / `sysupgrade.itb` or drop `mediatek,nmbm`.
+  - Required packages: `kmod-mt_wifi`, `luci-app-mtwifi-cfg`, `luci-app-turboacc-mtk`, `luci-app-openclash` (with prebuilt `mihomo` ARM64 core), `gost` (prebuilt ARM64), `ddns-go` (prebuilt ARM64) + `luci-app-ddns-go`, `luci-app-ttyd`, `luci-app-eqos-mtk`, `luci-app-argon-config`, `luci-app-wol`, `luci-app-arpbind`, `luci-app-autoreboot`, `luci-app-ramfree`, `luci-app-commands`, `tcpdump`, `htop`, `nano`.
+  - Excluded packages: keep `passwall` (+ `sing-box`/`xray-core`/`hysteria`/`geoview`/`haproxy`/`chinadns-ng`/`dns2socks`/`ipt2socks`/`microsocks`/`tcping`), `nikki` (+ `mihomo-meta`/`yq`), `cloudflared`, `zerotier`, `smartdns`, `nlbwmon`, `upnp` (`miniupnpd-nftables`), `openssh-sftp-server`, and `openssh-keygen` excluded.
+  - Flash budget: target 128 MiB SPI-NAND (`ubi` partition ~108 MiB). Avoid adding heavy Go/Rust proxy suites back into `filogic/.config`.
 
 ### `panther-x2` (`rockchip/armv8`, Panther X2 / RK3566)
 - **Key files**: `armv8/feeds.conf`, `armv8/.config`, `diy-part1-6.x.sh`, `diy-part2-6.x.sh`, `diy-panther-x2.sh`, `.github/workflows/build-istoreos-6.x.yml`.
@@ -50,8 +51,8 @@ ssh <host> 'echo "=== HOST ==="; uname -m; nproc; free -h; df -h / /opt; docker 
 2. Check available RAM, CPU cores, free disk space, and active containers from Step 1 to pick safe resource limits (defaults: `CPUS=5`, `MEM_LIMIT=6g`, `JOBS=4`). Lower `CPUS`/`MEM_LIMIT`/`JOBS` if the host runs busy services or has less memory.
 3. Sync `/opt/istoreos-build/repo` if needed (`git -C /opt/istoreos-build/repo pull --ff-only`), then run `/opt/istoreos-build/build.sh <360t7|panther-x2>`.
    - Common env vars:
-     - `PROFILE=minimal|full`: 360T7 build profile for Docker builds (defaults to `minimal`, using `filogic/.config.minimal` with stock `uhttpd`/`dnsmasq` for boot bisect testing; pass `PROFILE=full` to build the full package set).
-     - `UPDATE=1`: pull latest iStoreOS source and update/install feeds before building.
+     - `UPDATE=1`: pull latest upstream source and update/install feeds before building.
+     - `REPO_URL=<url>` / `REPO_BRANCH=<branch>`: override per-target upstream defaults (`inner-build.sh` automatically recreates `work-<target>/openwrt` if `origin` URL changes while preserving `dl/` and `ccache/`).
      - `CLEAN=1`: run `make clean` before compiling.
      - `NO_PULL=1`: skip `git pull` on `/opt/istoreos-build/repo`.
      - `CPUS=<n> MEM_LIMIT=<size> JOBS=<n>`: tune container resource limits.
